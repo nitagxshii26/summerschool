@@ -2,10 +2,668 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Summer School 2026</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alex's World</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --green: #00ff88;
+      --blue: #00cfff;
+      --dark: #050510;
+      --card: #0a0a1f;
+      --border: #1a1a3e;
+    }
+ 
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+ 
+    body {
+      background: var(--dark);
+      color: #fff;
+      font-family: 'Rajdhani', sans-serif;
+      overflow-x: hidden;
+      cursor: none;
+    }
+ 
+    /* Custom cursor */
+    .cursor {
+      width: 12px; height: 12px;
+      background: var(--green);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      transition: transform 0.1s;
+      box-shadow: 0 0 10px var(--green);
+    }
+    .cursor-ring {
+      width: 36px; height: 36px;
+      border: 1px solid var(--blue);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 9998;
+      transition: all 0.15s ease;
+      transform: translate(-12px, -12px);
+    }
+ 
+    /* Scanline overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,255,136,0.015) 2px, rgba(0,255,136,0.015) 4px);
+      pointer-events: none;
+      z-index: 100;
+    }
+ 
+    /* Grid background */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0,207,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,207,255,0.03) 1px, transparent 1px);
+      background-size: 50px 50px;
+      pointer-events: none;
+      z-index: 0;
+    }
+ 
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      text-align: center;
+      position: relative;
+      padding: 40px 20px;
+      z-index: 1;
+    }
+ 
+    .hero-tag {
+      font-family: 'Orbitron', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 6px;
+      color: var(--green);
+      margin-bottom: 20px;
+      animation: fadeDown 0.8s ease forwards;
+      opacity: 0;
+    }
+ 
+    .hero h1 {
+      font-family: 'Orbitron', monospace;
+      font-size: clamp(3rem, 10vw, 8rem);
+      font-weight: 900;
+      line-height: 0.9;
+      background: linear-gradient(135deg, var(--green), var(--blue));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: fadeUp 0.8s 0.2s ease forwards;
+      opacity: 0;
+      text-shadow: none;
+      filter: drop-shadow(0 0 30px rgba(0,255,136,0.3));
+    }
+ 
+    .hero-sub {
+      font-size: 1.4rem;
+      color: rgba(255,255,255,0.5);
+      letter-spacing: 4px;
+      margin-top: 16px;
+      animation: fadeUp 0.8s 0.4s ease forwards;
+      opacity: 0;
+    }
+ 
+    .hero-badge {
+      margin-top: 40px;
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+      animation: fadeUp 0.8s 0.6s ease forwards;
+      opacity: 0;
+    }
+ 
+    .badge {
+      padding: 8px 20px;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      font-size: 0.85rem;
+      letter-spacing: 2px;
+      color: var(--blue);
+      background: rgba(0,207,255,0.05);
+    }
+ 
+    .scroll-hint {
+      position: absolute;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      animation: bounce 2s infinite, fadeUp 1s 1s ease forwards;
+      opacity: 0;
+      color: rgba(255,255,255,0.3);
+      font-size: 0.75rem;
+      letter-spacing: 3px;
+    }
+ 
+    /* SECTIONS */
+    section {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 100px 20px;
+      position: relative;
+      z-index: 1;
+    }
+ 
+    .section-label {
+      font-family: 'Orbitron', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 6px;
+      color: var(--green);
+      margin-bottom: 12px;
+      opacity: 0.7;
+    }
+ 
+    .section-title {
+      font-family: 'Orbitron', monospace;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      font-weight: 700;
+      margin-bottom: 50px;
+      background: linear-gradient(90deg, #fff, rgba(255,255,255,0.5));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+ 
+    /* ABOUT */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      align-items: center;
+    }
+ 
+    @media (max-width: 700px) { .about-grid { grid-template-columns: 1fr; } }
+ 
+    .about-text {
+      font-size: 1.2rem;
+      line-height: 1.8;
+      color: rgba(255,255,255,0.7);
+    }
+ 
+    .about-text strong { color: var(--green); }
+ 
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+ 
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 24px;
+      text-align: center;
+      transition: border-color 0.3s;
+    }
+ 
+    .stat:hover { border-color: var(--green); }
+ 
+    .stat-num {
+      font-family: 'Orbitron', monospace;
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--green);
+    }
+ 
+    .stat-label {
+      font-size: 0.8rem;
+      letter-spacing: 2px;
+      color: rgba(255,255,255,0.4);
+      margin-top: 4px;
+    }
+ 
+    /* GAMES */
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+    }
+ 
+    .game-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 32px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s, border-color 0.3s;
+      cursor: none;
+    }
+ 
+    .game-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+ 
+    .game-card.minecraft::before { background: radial-gradient(circle at top left, rgba(0,255,136,0.08), transparent 60%); }
+    .game-card.fifa::before { background: radial-gradient(circle at top left, rgba(0,207,255,0.08), transparent 60%); }
+ 
+    .game-card:hover { transform: translateY(-6px); border-color: var(--green); }
+    .game-card:hover::before { opacity: 1; }
+ 
+    .game-icon { font-size: 3rem; margin-bottom: 16px; }
+ 
+    .game-card h3 {
+      font-family: 'Orbitron', monospace;
+      font-size: 1.3rem;
+      margin-bottom: 12px;
+      color: var(--green);
+    }
+ 
+    .game-card p { color: rgba(255,255,255,0.6); line-height: 1.7; font-size: 1rem; }
+ 
+    .game-tag {
+      display: inline-block;
+      margin-top: 16px;
+      padding: 4px 12px;
+      background: rgba(0,255,136,0.1);
+      border: 1px solid rgba(0,255,136,0.2);
+      border-radius: 2px;
+      font-size: 0.75rem;
+      letter-spacing: 2px;
+      color: var(--green);
+    }
+ 
+    /* MESSAGES */
+    .message-form {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 40px;
+      max-width: 600px;
+    }
+ 
+    .form-group { margin-bottom: 24px; }
+ 
+    .form-group label {
+      display: block;
+      font-size: 0.75rem;
+      letter-spacing: 3px;
+      color: var(--blue);
+      margin-bottom: 8px;
+    }
+ 
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 14px 16px;
+      color: #fff;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+ 
+    .form-group input:focus,
+    .form-group textarea:focus { border-color: var(--green); }
+ 
+    .form-group textarea { resize: vertical; min-height: 120px; }
+ 
+    .btn {
+      font-family: 'Orbitron', monospace;
+      font-size: 0.75rem;
+      letter-spacing: 3px;
+      padding: 16px 40px;
+      background: linear-gradient(135deg, var(--green), var(--blue));
+      border: none;
+      border-radius: 2px;
+      color: #000;
+      font-weight: 700;
+      cursor: none;
+      transition: opacity 0.3s, transform 0.2s;
+    }
+ 
+    .btn:hover { opacity: 0.85; transform: translateY(-2px); }
+ 
+    .messages-list { margin-top: 50px; }
+ 
+    .messages-list h3 {
+      font-family: 'Orbitron', monospace;
+      font-size: 1rem;
+      color: var(--blue);
+      margin-bottom: 24px;
+      letter-spacing: 3px;
+    }
+ 
+    .message-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--green);
+      border-radius: 0 4px 4px 0;
+      padding: 20px 24px;
+      margin-bottom: 16px;
+      animation: fadeUp 0.5s ease forwards;
+    }
+ 
+    .message-item .msg-name {
+      font-family: 'Orbitron', monospace;
+      font-size: 0.8rem;
+      color: var(--green);
+      margin-bottom: 6px;
+    }
+ 
+    .message-item .msg-text { color: rgba(255,255,255,0.7); line-height: 1.6; }
+ 
+    .status-msg {
+      padding: 12px 16px;
+      border-radius: 2px;
+      font-size: 0.9rem;
+      margin-top: 16px;
+      display: none;
+    }
+ 
+    .status-msg.success { background: rgba(0,255,136,0.1); border: 1px solid var(--green); color: var(--green); display: block; }
+    .status-msg.error { background: rgba(255,50,50,0.1); border: 1px solid #ff3232; color: #ff3232; display: block; }
+ 
+    /* FOOTER */
+    footer {
+      text-align: center;
+      padding: 60px 20px;
+      color: rgba(255,255,255,0.2);
+      font-size: 0.8rem;
+      letter-spacing: 3px;
+      position: relative;
+      z-index: 1;
+      border-top: 1px solid var(--border);
+    }
+ 
+    /* ANIMATIONS */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+ 
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+ 
+    @keyframes bounce {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(10px); }
+    }
+ 
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      padding: 20px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 50;
+      background: linear-gradient(to bottom, rgba(5,5,16,0.9), transparent);
+      backdrop-filter: blur(10px);
+    }
+ 
+    .nav-logo {
+      font-family: 'Orbitron', monospace;
+      font-size: 1rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--green), var(--blue));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+ 
+    .nav-links { display: flex; gap: 32px; }
+ 
+    .nav-links a {
+      color: rgba(255,255,255,0.5);
+      text-decoration: none;
+      font-size: 0.8rem;
+      letter-spacing: 2px;
+      transition: color 0.3s;
+    }
+ 
+    .nav-links a:hover { color: var(--green); }
+ 
+    /* SUPABASE CONFIG */
+    .config-banner {
+      background: rgba(255,165,0,0.1);
+      border: 1px solid rgba(255,165,0,0.3);
+      border-radius: 4px;
+      padding: 16px 24px;
+      margin-bottom: 24px;
+      color: rgba(255,165,0,0.9);
+      font-size: 0.9rem;
+      display: none;
+    }
+  </style>
 </head>
 <body>
-  <h1>Summer School 2026 — AI & Game Design</h1>
-  <p>Welcome! Projects will appear here.</p>
+ 
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+ 
+  <nav>
+    <div class="nav-logo">ALEX.EXE</div>
+    <div class="nav-links">
+      <a href="#about">ABOUT</a>
+      <a href="#games">GAMES</a>
+      <a href="#messages">MESSAGES</a>
+    </div>
+  </nav>
+ 
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-tag">// PLAYER ONE HAS ENTERED</div>
+    <h1>ALEX</h1>
+    <div class="hero-sub">GAMER · BUILDER · 14 YRS OLD</div>
+    <div class="hero-badge">
+      <span class="badge">⛏ MINECRAFT</span>
+      <span class="badge">⚽ FIFA</span>
+      <span class="badge">🤖 AI ENTHUSIAST</span>
+    </div>
+    <div class="scroll-hint">▼ SCROLL DOWN ▼</div>
+  </div>
+ 
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="section-label">// 01 — ABOUT ME</div>
+    <div class="section-title">WHO AM I?</div>
+    <div class="about-grid">
+      <div class="about-text">
+        <p>Hey! I'm <strong>Alex</strong>, a 14-year-old gamer from the future 🚀</p>
+        <br>
+        <p>I spend my time building <strong>epic worlds in Minecraft</strong>, scoring bangers in <strong>FIFA</strong>, and now learning how to build real apps with AI.</p>
+        <br>
+        <p>This website was built using <strong>AI and no coding experience</strong> — because the future is about knowing how to talk to AI, not just write code.</p>
+      </div>
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-num">14</div>
+          <div class="stat-label">YEARS OLD</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">∞</div>
+          <div class="stat-label">HOURS GAMED</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">2</div>
+          <div class="stat-label">FAV GAMES</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">1</div>
+          <div class="stat-label">EPIC WEBSITE</div>
+        </div>
+      </div>
+    </div>
+  </section>
+ 
+  <!-- GAMES -->
+  <section id="games">
+    <div class="section-label">// 02 — MY GAMES</div>
+    <div class="section-title">FAVOURITE GAMES</div>
+    <div class="games-grid">
+      <div class="game-card minecraft">
+        <div class="game-icon">⛏️</div>
+        <h3>MINECRAFT</h3>
+        <p>The ultimate sandbox game. I've built entire cities, underground bases, and redstone contraptions that would make engineers jealous. Survival mode only — no cheats.</p>
+        <span class="game-tag">SURVIVAL MODE</span>
+      </div>
+      <div class="game-card fifa">
+        <div class="game-icon">⚽</div>
+        <h3>FIFA</h3>
+        <p>Ultimate Team grinder. I build squads from scratch, master skill moves, and have been known to score from the halfway line on a regular basis. Don't challenge me.</p>
+        <span class="game-tag">ULTIMATE TEAM</span>
+      </div>
+    </div>
+  </section>
+ 
+  <!-- MESSAGES -->
+  <section id="messages">
+    <div class="section-label">// 03 — MESSAGES</div>
+    <div class="section-title">LEAVE A MESSAGE</div>
+ 
+    <div class="config-banner" id="configBanner">
+      ⚠️ To save messages, add your Supabase URL and API key to the code.
+    </div>
+ 
+    <div class="message-form">
+      <div class="form-group">
+        <label>YOUR NAME</label>
+        <input type="text" id="nameInput" placeholder="Enter your name..." />
+      </div>
+      <div class="form-group">
+        <label>YOUR MESSAGE</label>
+        <textarea id="messageInput" placeholder="Say something cool..."></textarea>
+      </div>
+      <button class="btn" onclick="sendMessage()">SEND MESSAGE</button>
+      <div class="status-msg" id="statusMsg"></div>
+    </div>
+ 
+    <div class="messages-list">
+      <h3>// INCOMING MESSAGES</h3>
+      <div id="messagesList"></div>
+    </div>
+  </section>
+ 
+  <footer>
+    ALEX.EXE — BUILT WITH AI @ SUMMER SCHOOL 2026
+  </footer>
+ 
+  <script>
+    // ---- SUPABASE CONFIG ----
+    // Replace these with your own Supabase details!
+    const SUPABASE_URL = 'YOUR_SUPABASE_URL'
+    const SUPABASE_KEY = 'YOUR_SUPABASE_ANON_KEY'
+    const configured = SUPABASE_URL !== 'YOUR_SUPABASE_URL'
+ 
+    if (!configured) {
+      document.getElementById('configBanner').style.display = 'block'
+    }
+ 
+    // ---- CURSOR ----
+    const cursor = document.getElementById('cursor')
+    const ring = document.getElementById('cursorRing')
+    document.addEventListener('mousemove', e => {
+      cursor.style.left = e.clientX - 6 + 'px'
+      cursor.style.top = e.clientY - 6 + 'px'
+      ring.style.left = e.clientX - 18 + 'px'
+      ring.style.top = e.clientY - 18 + 'px'
+    })
+ 
+    // ---- MESSAGES ----
+    async function sendMessage() {
+      const name = document.getElementById('nameInput').value.trim()
+      const message = document.getElementById('messageInput').value.trim()
+      const status = document.getElementById('statusMsg')
+ 
+      if (!name || !message) {
+        status.className = 'status-msg error'
+        status.textContent = '⚠ Please fill in both fields!'
+        return
+      }
+ 
+      if (!configured) {
+        // Demo mode — just show it locally
+        addMessageToUI(name, message)
+        document.getElementById('nameInput').value = ''
+        document.getElementById('messageInput').value = ''
+        status.className = 'status-msg success'
+        status.textContent = '✓ Message added! (Demo mode — not saved to database)'
+        return
+      }
+ 
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/messages`, {
+          method: 'POST',
+          headers: {
+            'apikey': SUPABASE_KEY,
+            'Authorization': `Bearer ${SUPABASE_KEY}`,
+            'Content-Type': 'application/json',
+            'Prefer': 'return=representation'
+          },
+          body: JSON.stringify({ name, message })
+        })
+ 
+        if (res.ok) {
+          addMessageToUI(name, message)
+          document.getElementById('nameInput').value = ''
+          document.getElementById('messageInput').value = ''
+          status.className = 'status-msg success'
+          status.textContent = '✓ Message sent and saved!'
+        } else {
+          throw new Error('Failed to save')
+        }
+      } catch (e) {
+        status.className = 'status-msg error'
+        status.textContent = '✗ Could not save message. Check your Supabase config.'
+      }
+    }
+ 
+    async function loadMessages() {
+      if (!configured) return
+ 
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/messages?select=*&order=created_at.desc&limit=10`, {
+          headers: {
+            'apikey': SUPABASE_KEY,
+            'Authorization': `Bearer ${SUPABASE_KEY}`
+          }
+        })
+        const data = await res.json()
+        data.forEach(m => addMessageToUI(m.name, m.message))
+      } catch (e) {
+        console.log('Could not load messages')
+      }
+    }
+ 
+    function addMessageToUI(name, message) {
+      const list = document.getElementById('messagesList')
+      const div = document.createElement('div')
+      div.className = 'message-item'
+      div.innerHTML = `<div class="msg-name">${name}</div><div class="msg-text">${message}</div>`
+      list.prepend(div)
+    }
+ 
+    // Smooth scroll
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', e => {
+        e.preventDefault()
+        document.querySelector(a.getAttribute('href')).scrollIntoView({ behavior: 'smooth' })
+      })
+    })
+ 
+    loadMessages()
+  </script>
 </body>
 </html>
